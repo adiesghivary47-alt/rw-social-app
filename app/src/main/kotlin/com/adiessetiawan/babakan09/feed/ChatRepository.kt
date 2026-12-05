@@ -444,15 +444,18 @@ fun hasPendingMessages(threadId: String? = null): Boolean {
         if (!flushInProgress.compareAndSet(false, true)) return
         val queue = loadPendingQueue()
         if (queue.isEmpty()) {
+            flushInProgress.set(false)
             onComplete?.invoke(0, 0)
             return
         }
         val client = SupabaseClientProvider.createClientOrNull()
         if (!SupabaseConfig.isConfigured || client == null) {
+            flushInProgress.set(false)
             onComplete?.invoke(0, queue.size)
             return
         }
         scope.launch {
+            try {
             var sentCount = 0
             val stillPending = mutableListOf<PendingChatItem>()
             for (item in queue) {
@@ -487,6 +490,9 @@ fun hasPendingMessages(threadId: String? = null): Boolean {
                 }
             } else {
                 onComplete?.invoke(0, stillPending.size)
+            }
+            } finally {
+                flushInProgress.set(false)
             }
         }
     }
