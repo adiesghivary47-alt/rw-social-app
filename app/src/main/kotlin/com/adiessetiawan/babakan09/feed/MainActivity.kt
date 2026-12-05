@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     prefs.edit().putString("profile_photo_uri", savedPath).apply()
                     avatarPreviewImage?.let { iv ->
-                        val bmp = android.graphics.BitmapFactory.decodeFile(savedPath)
+                        val bmp = PostImageHelper.decodeSampledWithExif(savedPath, 256, 256)
                         if (bmp != null) iv.setImageBitmap(bmp)
                     }
                     Toast.makeText(this, "Foto profil diperbarui", Toast.LENGTH_SHORT).show()
@@ -381,6 +381,20 @@ class MainActivity : AppCompatActivity() {
         if (!::containerUpdates.isInitialized) return
         val stories = buildStories()
         val ownStory = stories.firstOrNull { it.isOwnStory }
+        val ownCard = containerUpdates.findViewById<ViewGroup>(R.id.cardOwnUpdate)
+        val ownAvatarPath = profilePrefs().getString("profile_photo_uri", null)
+        val ownAvatarBmp = if (!ownAvatarPath.isNullOrBlank()) PostImageHelper.decodeSampledWithExif(ownAvatarPath, 256, 256) else null
+        fun findFirstImage(vg: ViewGroup): ImageView? {
+            for (i in 0 until vg.childCount) {
+                val c = vg.getChildAt(i)
+                if (c is ImageView) return c
+                if (c is ViewGroup) findFirstImage(c)?.let { return it }
+            }
+            return null
+        }
+        findFirstImage(ownCard)?.let { iv ->
+            if (ownAvatarBmp != null) iv.setImageBitmap(ownAvatarBmp) else iv.setImageResource(R.drawable.babakan09)
+        }
         val tvOwnPreview = containerUpdates.findViewById<TextView>(R.id.tvOwnUpdatePreview)
         tvOwnPreview.text = ownStory?.detail?.takeIf { it.isNotBlank() } ?: getString(R.string.story_content_placeholder)
 
@@ -1228,7 +1242,7 @@ class MainActivity : AppCompatActivity() {
             clipToOutline = true
             val savedAvatar = prefs.getString("profile_photo_uri", null)
             val bmp = if (!savedAvatar.isNullOrBlank() && File(savedAvatar).exists()) {
-                android.graphics.BitmapFactory.decodeFile(savedAvatar)
+                PostImageHelper.decodeSampledWithExif(savedAvatar, 256, 256)
             } else null
             if (bmp != null) setImageBitmap(bmp) else setImageResource(R.drawable.babakan09)
         }
@@ -1343,7 +1357,7 @@ class MainActivity : AppCompatActivity() {
             clipToOutline = true
             val savedAvatar = prefs.getString("profile_photo_uri", null)
             val bmp = if (!savedAvatar.isNullOrBlank() && File(savedAvatar).exists()) {
-                android.graphics.BitmapFactory.decodeFile(savedAvatar)
+                PostImageHelper.decodeSampledWithExif(savedAvatar, 256, 256)
             } else null
             if (bmp != null) setImageBitmap(bmp) else setImageResource(R.drawable.babakan09)
         }
@@ -1404,6 +1418,7 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton("Batal", null)
             .create()
+        dialog.setOnDismissListener { avatarPreviewImage = null }
         styleDialog(dialog)
         dialog.show()
     }
