@@ -126,7 +126,7 @@
                     android:background="@drawable/bg_pill_input"
                     android:hint="@string/auth_hint_otp_code"
                     android:inputType="number"
-                    android:maxLength="6"
+                    android:maxLength="20"
                     android:paddingHorizontal="18dp"
                     android:textColor="@color/rw_on_surface"
                     android:textColorHint="@color/rw_on_surface_variant"
