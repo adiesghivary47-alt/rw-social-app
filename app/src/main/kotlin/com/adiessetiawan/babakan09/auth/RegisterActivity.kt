@@ -1,5 +1,7 @@
 package com.adiessetiawan.babakan09.auth
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -10,9 +12,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.adiessetiawan.babakan09.R
+import java.net.URLEncoder
 
 class RegisterActivity : AppCompatActivity() {
     private val service by lazy { AuthService(SupabaseAuthRepository(this)) }
+    private val ketuaRwWa = "6287785992733"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,14 +24,42 @@ class RegisterActivity : AppCompatActivity() {
 
         val etUser = findViewById<EditText>(R.id.etRegUsername)
         val etPass = findViewById<EditText>(R.id.etRegPassword)
-        val etGmail = findViewById<EditText>(R.id.etRegGmail)
+        val etGmail = findViewById<EditText>(R.id.etRegGmail).apply {
+            hint = "No. WhatsApp / Gmail"
+        }
         val boxVerify = findViewById<LinearLayout>(R.id.layoutVerificationSection)
         val tvVerify = findViewById<TextView>(R.id.tvVerificationInfo)
-        val etCode = findViewById<EditText>(R.id.etVerificationCode)
+        val etCode = findViewById<EditText>(R.id.etVerificationCode).apply {
+            hint = "Masukkan Kode dari Ketua RW"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        }
         val btnVerify = findViewById<Button>(R.id.btnVerifyCode)
         val btnReg = findViewById<Button>(R.id.btnRegister)
         val pb = findViewById<ProgressBar>(R.id.pbRegister)
         val tvErr = findViewById<TextView>(R.id.tvErrorRegister)
+
+        val btnChatRw = Button(this).apply {
+            text = "Chat Ketua RW via WhatsApp"
+            isAllCaps = false
+            setBackgroundColor(0xFF16A34A.toInt())
+            setTextColor(0xFFFFFFFF.toInt())
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = (8 * resources.displayMetrics.density).toInt()
+            }
+            layoutParams = lp
+            setOnClickListener {
+                val u = etUser.text?.toString()?.trim().orEmpty()
+                val contact = etGmail.text?.toString()?.trim().orEmpty()
+                val msg = "Halo Ketua RW 09, saya $u ($contact) mohon kode persetujuan daftar aplikasi Babakan 09."
+                val url = "https://wa.me/$ketuaRwWa?text=" + URLEncoder.encode(msg, "UTF-8")
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    .onFailure { Toast.makeText(this@RegisterActivity, "WhatsApp tidak ditemukan", Toast.LENGTH_SHORT).show() }
+            }
+        }
+        boxVerify.addView(btnChatRw, 1)
 
         findViewById<View>(R.id.btnBackToLogin).setOnClickListener { AuthNavHelper.openLogin(this) }
 
@@ -65,9 +97,9 @@ class RegisterActivity : AppCompatActivity() {
                 etUser.isEnabled = false
                 etPass.isEnabled = false
                 etGmail.isEnabled = false
-                btnReg.text = "Kirim Ulang Kode Gmail"
+                btnReg.visibility = View.GONE
                 boxVerify.visibility = View.VISIBLE
-                tvVerify.text = "Cek inbox/spam ${s.gmail}: klik link konfirmasi (atau isi 6 digit kode), lalu tekan Verifikasi"
+                tvVerify.text = "Klik tombol WhatsApp di bawah untuk minta kode ke Ketua RW (087785992733), lalu masukkan kodenya."
                 Toast.makeText(this, s.message, Toast.LENGTH_SHORT).show()
             }
             is AuthUiState.Success -> {

@@ -11,32 +11,21 @@ class AuthService(private val repo: AuthRepository) {
         }
     }
 
-    fun requestGmailVerification(u: String, p: String, g: String, cb: (AuthUiState) -> Unit) {
+    fun requestGmailVerification(u: String, p: String, contact: String, cb: (AuthUiState) -> Unit) {
         val user = u.trim()
-        val mail = g.trim().lowercase()
+        val rawContact = contact.trim()
         if (user.length < 3) return cb(AuthUiState.Error("Username min 3 karakter"))
         if (p.length < 6) return cb(AuthUiState.Error("Password min 6 karakter"))
-        if (!mail.endsWith("@gmail.com") || mail.length <= 10) return cb(AuthUiState.Error("Gunakan @gmail.com valid"))
-        cb(AuthUiState.Loading)
-        repo.requestVerificationCode(user, p, mail) { r ->
-            cb(r.fold({ status ->
-                if (status == "AUTO_VERIFIED") {
-                    AuthUiState.Success(AuthUser(user, mail, null, true), "Akun $user berhasil dibuat & aktif!")
-                } else {
-                    AuthUiState.VerificationSent(user, mail, status, "Cek Gmail $mail (klik link atau masukkan kode 6 digit)")
-                }
-            }, { AuthUiState.Error(it.message ?: "Gagal kirim verifikasi") }))
-        }
+        if (rawContact.length < 6) return cb(AuthUiState.Error("Isi No. WhatsApp atau Gmail yang valid"))
+        cb(AuthUiState.VerificationSent(user, rawContact, "WA_RW", "Hubungi Ketua RW via WhatsApp untuk mendapatkan kode warga"))
     }
 
-    fun confirmGmailVerification(u: String, p: String, g: String, code: String, cb: (AuthUiState) -> Unit) {
-        val otp = code.trim()
-        if (otp.isNotEmpty() && otp.length != 6) {
-            return cb(AuthUiState.Error("Masukkan 6 digit kode, atau kosongkan jika sudah klik link di Gmail"))
-        }
+    fun confirmGmailVerification(u: String, p: String, contact: String, code: String, cb: (AuthUiState) -> Unit) {
+        val rwCode = code.trim()
+        if (rwCode.isEmpty()) return cb(AuthUiState.Error("Masukkan Kode Persetujuan dari Ketua RW"))
         cb(AuthUiState.Loading)
-        repo.verifyAndRegister(u, p, g, otp.ifEmpty { "LINK_CONFIRMED" }) { r ->
-            cb(r.fold({ AuthUiState.Success(it, "Akun ${it.username} terverifikasi") }, { AuthUiState.Error(it.message ?: "Verifikasi gagal") }))
+        repo.verifyAndRegister(u, p, contact, rwCode) { r ->
+            cb(r.fold({ AuthUiState.Success(it, "Akun ${it.username} disetujui & aktif!") }, { AuthUiState.Error(it.message ?: "Verifikasi gagal") }))
         }
     }
 }

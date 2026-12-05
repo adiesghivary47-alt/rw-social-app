@@ -57,45 +57,56 @@ class SupabaseAuthRepository(
     }
 
     override fun verifyAndRegister(u: String, p: String, g: String, code: String, cb: (Result<AuthUser>) -> Unit) {
-        if (!SupabaseConfig.isConfigured) {
-            fallback.verifyAndRegister(u, p, g, code, cb)
+        val cleanUser = u.trim()
+        val cleanCode = code.trim().uppercase()
+        val validCodes = setOf("RW09-2026", "BABAKAN09")
+        if (cleanCode !in validCodes) {
+            cb(Result.failure(IllegalStateException("Kode Ketua RW salah. Hubungi Ketua RW via WhatsApp.")))
             return
         }
-        val cleanUser = u.trim()
-        val cleanMail = g.trim().lowercase()
-        val cleanCode = code.trim()
+
+        val rawContact = g.trim()
+        val authEmail = if (rawContact.contains("@")) {
+            rawContact.lowercase()
+        } else {
+            val digits = rawContact.filter { it.isDigit() }.ifEmpty { cleanUser.lowercase().filter { it.isLetterOrDigit() } }
+            "${digits}@warga.babakan09.id"
+        }
+
+        if (!SupabaseConfig.isConfigured) {
+            fallback.register(cleanUser, authEmail) { res ->
+                res.onSuccess { fallback.setActiveSession(cleanUser) }
+                cb(res)
+            }
+            return
+        }
+
         scope.launch {
             runCatching {
                 val client = SupabaseClientProvider.createClientOrNull()
                     ?: error("Klien Supabase tidak tersedia")
 
-                if (cleanCode.length == 6 && cleanCode != "000000") {
-                    runCatching {
-                        client.auth.verifyEmailOtp(
-                            type = OtpType.Email.SIGNUP,
-                            email = cleanMail,
-                            token = cleanCode
-                        )
-                    }.getOrElse {
-                        client.auth.verifyEmailOtp(
-                            type = OtpType.Email.EMAIL,
-                            email = cleanMail,
-                            token = cleanCode
-                        )
+                runCatching {
+                    client.auth.signUpWith(Email) {
+                        email = authEmail
+                        password = p
+                        data = kotlinx.serialization.json.buildJsonObject {
+                            put("username", kotlinx.serialization.json.JsonPrimitive(cleanUser))
+                        }
                     }
                 }
 
                 if (client.auth.currentSessionOrNull() == null) {
                     client.auth.signInWith(Email) {
-                        email = cleanMail
+                        email = authEmail
                         password = p
                     }
                 }
 
-                upsertProfileRow(cleanUser, cleanMail)
-                fallback.register(cleanUser, cleanMail) {}
+                upsertProfileRow(cleanUser, authEmail)
+                fallback.register(cleanUser, authEmail) {}
                 fallback.setActiveSession(cleanUser)
-                AuthUser(username = cleanUser, gmail = cleanMail, password = null, isVerified = true)
+                AuthUser(username = cleanUser, gmail = authEmail, password = null, isVerified = true)
             }.onSuccess { user ->
                 cb(Result.success(user))
             }.onFailure { err ->
