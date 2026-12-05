@@ -60,8 +60,8 @@ class OfflineNearbyChatManager(
     private val appContext = context.applicationContext
     private val connectionsClient = Nearby.getConnectionsClient(appContext)
     private val serviceId = "com.adiessetiawan.babakan09.OFFLINE_CHAT"
-    private val connectedEndpoints = linkedSetOf<String>()
-    private val seenMessageIds = linkedSetOf<String>()
+    private val connectedEndpoints = java.util.Collections.synchronizedSet(linkedSetOf<String>())
+    private val seenMessageIds = java.util.Collections.synchronizedSet(linkedSetOf<String>())
 
     private val payloadCallback = object : PayloadCallback() {
         override fun onPayloadReceived(endpointId: String, payload: Payload) {
