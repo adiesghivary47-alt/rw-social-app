@@ -34,7 +34,7 @@ class RegisterActivity : AppCompatActivity() {
             inputType = android.text.InputType.TYPE_CLASS_TEXT
         }
         val btnVerify = findViewById<Button>(R.id.btnVerifyCode)
-        val btnReg = findViewById<Button>(R.id.btnRegister)
+        val btnReg = findViewById<Button>(R.id.btnRegister).apply { text = "Daftar & Minta Kode RW" }
         val pb = findViewById<ProgressBar>(R.id.pbRegister)
         val tvErr = findViewById<TextView>(R.id.tvErrorRegister)
 
