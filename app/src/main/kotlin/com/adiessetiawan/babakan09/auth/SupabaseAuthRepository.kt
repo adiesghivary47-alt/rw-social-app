@@ -74,9 +74,12 @@ class SupabaseAuthRepository(
         }
 
         if (!SupabaseConfig.isConfigured) {
-            fallback.register(cleanUser, authEmail) { res ->
-                res.onSuccess { fallback.setActiveSession(cleanUser) }
-                cb(res)
+            fallback.requestVerificationCode(cleanUser, p, authEmail) { codeRes ->
+                codeRes.onSuccess { localOtp ->
+                    fallback.verifyAndRegister(cleanUser, p, authEmail, localOtp, cb)
+                }.onFailure { err ->
+                    cb(Result.failure(err))
+                }
             }
             return
         }
