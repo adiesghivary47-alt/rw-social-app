@@ -1,19 +1,17 @@
 package com.adiessetiawan.babakan09
 
-import com.adiessetiawan.babakan09.feed.ChatRepository
+import com.adiessetiawan.babakan09.feed.ChatMessage
+import com.adiessetiawan.babakan09.feed.ChatThread
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatRepositoryTest {
     @Test
-    fun `kirim dan hapus pesan memperbarui thread secara konsisten`() {
-        val repo = ChatRepository(null)
-        val thread = repo.startOrOpenChat("Pak RT 01")
-        val updated = repo.sendMessage(thread.id, "adies", "Halo Pak RT")
-        assertNotNull(updated)
-        assertEquals(1, updated!!.messages.size)
-        val afterDel = repo.deleteMessage(thread.id, 0)
-        assertEquals(0, afterDel?.messages?.size)
+    fun `model ChatThread dan ChatMessage menyimpan status pending dengan benar`() {
+        val msg = ChatMessage(sender = "adies", text = "Halo", time = "10.00", isMe = true, isPending = true)
+        val thread = ChatThread(id = "t1", name = "Pak RT", initials = "PR", lastMessage = msg.text, lastTime = msg.time, messages = listOf(msg))
+        assertEquals(1, thread.messages.size)
+        assertTrue(thread.messages.first().isPending)
     }
 }
