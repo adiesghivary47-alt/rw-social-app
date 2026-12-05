@@ -307,7 +307,7 @@ class ChatRoomActivity : AppCompatActivity() {
             .setTitle("Info Profil")
             .setView(box)
             .setPositiveButton("Tutup", null)
-            .show()
+            .create().also { styleChatDialog(it); it.show() }
     }
 
     private fun showMessageOptionsDialog(index: Int, msg: ChatMessage) {
@@ -342,7 +342,7 @@ class ChatRoomActivity : AppCompatActivity() {
                 }
             }
             .setNegativeButton("Tutup", null)
-            .show()
+            .create().also { styleChatDialog(it); it.show() }
     }
 
     private fun syncRoomFromRemote() {
@@ -432,7 +432,7 @@ class ChatRoomActivity : AppCompatActivity() {
                 }
             }
             .setNegativeButton("Tutup", null)
-            .show()
+            .create().also { styleChatDialog(it); it.show() }
     }
 
     private fun showAddQuickToneForChat(targetInput: EditText?) {
@@ -462,7 +462,7 @@ class ChatRoomActivity : AppCompatActivity() {
                 }
             }
             .setNegativeButton("Batal", null)
-            .show()
+            .create().also { styleChatDialog(it); it.show() }
     }
 
     private fun createOfflineMeshBar(): LinearLayout {
@@ -612,6 +612,38 @@ class ChatRoomActivity : AppCompatActivity() {
                 syncOfflineToggleUi(false)
                 tvOfflineMeshStatus?.text = "Izin perangkat sekitar belum diizinkan"
                 Toast.makeText(this, "Izinkan Bluetooth/Lokasi/Perangkat Sekitar untuk chat offline", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun styleChatDialog(dialog: AlertDialog) {
+        val dp = { v: Int -> (v * resources.displayMetrics.density).toInt() }
+        dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_dark_card)
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_dark_card)
+            dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(0xFFFFFFFF.toInt())
+            val androidTitleId = runCatching { resources.getIdentifier("alertTitle", "id", "android") }.getOrDefault(0)
+            if (androidTitleId != 0) {
+                dialog.findViewById<TextView>(androidTitleId)?.setTextColor(0xFFFFFFFF.toInt())
+            }
+            dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(0xFFD1E7DD.toInt())
+            dialog.listView?.let { lv ->
+                lv.setBackgroundColor(0xFF161D19.toInt())
+                lv.post {
+                    for (i in 0 until lv.childCount) {
+                        (lv.getChildAt(i) as? TextView)?.setTextColor(0xFFF3F7F4.toInt())
+                    }
+                }
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+                setTextColor(0xFFFFFFFF.toInt())
+                setBackgroundResource(R.drawable.bg_btn_primary_green)
+                setPadding(dp(18), dp(8), dp(18), dp(8))
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
+                setTextColor(0xFFC7D8CE.toInt())
+                setBackgroundResource(R.drawable.bg_btn_secondary_dark)
+                setPadding(dp(16), dp(8), dp(16), dp(8))
             }
         }
     }
