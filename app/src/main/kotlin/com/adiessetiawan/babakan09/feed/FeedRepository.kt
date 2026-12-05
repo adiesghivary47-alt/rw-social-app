@@ -121,9 +121,7 @@ class FeedRepository(
             if (result is DataResult.Success) {
                 val idx = posts.indexOfFirst { it.id == postId }
                 if (idx >= 0) {
-                    val localPost = posts[idx]
-                    val preservedImage = localPost.imagePath ?: result.data.imagePath
-                    posts[idx] = result.data.copy(imagePath = preservedImage)
+                    posts[idx] = posts[idx].copy(isSynced = true)
                     savePosts()
                 }
             }
