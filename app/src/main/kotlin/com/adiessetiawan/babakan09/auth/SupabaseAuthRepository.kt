@@ -69,12 +69,20 @@ class SupabaseAuthRepository(
                 val client = SupabaseClientProvider.createClientOrNull()
                     ?: error("Klien Supabase tidak tersedia")
 
-                if (cleanCode.isNotEmpty() && cleanCode != "000000") {
-                    client.auth.verifyEmailOtp(
-                        type = OtpType.Email.EMAIL,
-                        email = cleanMail,
-                        token = cleanCode
-                    )
+                if (cleanCode.length == 6 && cleanCode != "000000") {
+                    runCatching {
+                        client.auth.verifyEmailOtp(
+                            type = OtpType.Email.SIGNUP,
+                            email = cleanMail,
+                            token = cleanCode
+                        )
+                    }.getOrElse {
+                        client.auth.verifyEmailOtp(
+                            type = OtpType.Email.EMAIL,
+                            email = cleanMail,
+                            token = cleanCode
+                        )
+                    }
                 }
 
                 if (client.auth.currentSessionOrNull() == null) {

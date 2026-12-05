@@ -67,7 +67,7 @@ class RegisterActivity : AppCompatActivity() {
                 etGmail.isEnabled = false
                 btnReg.text = "Kirim Ulang Kode Gmail"
                 boxVerify.visibility = View.VISIBLE
-                tvVerify.text = "Cek inbox/spam ${s.gmail} dan masukkan 6 digit kode verifikasi"
+                tvVerify.text = "Cek inbox/spam ${s.gmail}: klik link konfirmasi (atau isi 6 digit kode), lalu tekan Verifikasi"
                 Toast.makeText(this, s.message, Toast.LENGTH_SHORT).show()
             }
             is AuthUiState.Success -> {
