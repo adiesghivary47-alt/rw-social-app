@@ -16,10 +16,12 @@ class AuthService(private val repo: AuthRepository) {
         val mail = g.trim().lowercase()
         if (user.length < 3) return cb(AuthUiState.Error("Username min 3 karakter"))
         if (p.length < 6) return cb(AuthUiState.Error("Password min 6 karakter"))
+        if (!mail.endsWith("@gmail.com") || mail.length <= 10) return cb(AuthUiState.Error("Gunakan @gmail.com valid"))
         cb(AuthUiState.Loading)
         repo.requestVerificationCode(user, p, mail) { r ->
             cb(r.fold({ status ->
                 if (status == "AUTO_VERIFIED") {
+                    AuthUiState.Success(AuthUser(user, mail, null, true), "Akun $user berhasil dibuat & aktif!")
                 } else {
                     AuthUiState.VerificationSent(user, mail, status, "Cek Gmail $mail (klik link atau masukkan kode 6 digit)")
                 }
