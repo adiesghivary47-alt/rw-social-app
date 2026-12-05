@@ -1205,28 +1205,88 @@ class MainActivity : AppCompatActivity() {
             appendLine("Arsip: $archivedCount item · Sorotan Cerita: $highlightsCount")
         }.trim()
 
-        val menuItems = arrayOf(
-            "✏️ Edit Profil (Foto, Nama, @User, Bio, Telepon)",
-            "🔒 Pengaturan Privasi & Interaksi",
-            "📂 Arsip Postingan / Cerita",
-            "⭐ Sorotan Cerita Permanen",
-            "⚙️ Keamanan, Notifikasi & Bantuan/Laporan"
-        )
+        val rootScroll = android.widget.ScrollView(this)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(16), dp(20), dp(8))
+        }
+        rootScroll.addView(box)
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(12))
+        }
+        val ivThumb = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply { rightMargin = dp(12) }
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF1E2D24.toInt())
+                setStroke(dp(2), 0xFF34D399.toInt())
+            }
+            clipToOutline = true
+            val savedAvatar = prefs.getString("profile_photo_uri", null)
+            val bmp = if (!savedAvatar.isNullOrBlank() && File(savedAvatar).exists()) {
+                android.graphics.BitmapFactory.decodeFile(savedAvatar)
+            } else null
+            if (bmp != null) setImageBitmap(bmp) else setImageResource(R.drawable.babakan09)
+        }
+        val tvTitle = TextView(this).apply {
+            text = "Profil & Pengaturan"
+            textSize = 19f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(0xFFFFFFFF.toInt())
+        }
+        headerRow.addView(ivThumb)
+        headerRow.addView(tvTitle)
+        box.addView(headerRow)
+
+        val tvSummary = TextView(this).apply {
+            text = summary
+            textSize = 13.5f
+            setTextColor(0xFFD1E7DD.toInt())
+            setPadding(0, 0, 0, dp(14))
+        }
+        box.addView(tvSummary)
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle("👤 Profil & Pengaturan")
-            .setMessage(summary)
-            .setItems(menuItems) { _, which ->
-                when (which) {
-                    0 -> showEditProfileSuiteDialog()
-                    1 -> showPrivacyAndInteractionDialog()
-                    2 -> showArchivedItemsDialog()
-                    3 -> showStoryHighlightsDialog()
-                    4 -> showAdditionalSettingsDialog()
-                }
-            }
+            .setView(rootScroll)
             .setNegativeButton("Tutup", null)
             .create()
+
+        val menuActions = listOf(
+            "✏️ Edit Profil (Foto, Nama, @User, Bio, Telepon)" to { showEditProfileSuiteDialog() },
+            "🔒 Pengaturan Privasi & Interaksi" to { showPrivacyAndInteractionDialog() },
+            "📂 Arsip Postingan / Cerita" to { showArchivedItemsDialog() },
+            "⭐ Sorotan Cerita Permanen" to { showStoryHighlightsDialog() },
+            "⚙️ Keamanan, Notifikasi & Bantuan/Laporan" to { showAdditionalSettingsDialog() }
+        )
+
+        menuActions.forEach { (label, action) ->
+            val btn = Button(this).apply {
+                text = label
+                isAllCaps = false
+                gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                setTextColor(0xFFFFFFFF.toInt())
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(0xFF1A2A22.toInt())
+                    setStroke(dp(1), 0xFF2D4A3A.toInt())
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    action()
+                }
+            }
+            box.addView(btn)
+        }
+
         styleDialog(dialog)
         dialog.show()
     }
