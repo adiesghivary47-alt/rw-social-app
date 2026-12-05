@@ -95,7 +95,9 @@ class FeedPostAdapter(
 
     private fun bindMedia(holder: Holder, item: FeedPost) {
         val cleanPath = item.imagePath?.takeIf { it.isNotBlank() }
+        val cleanUrl = item.imageUrl?.takeIf { it.startsWith("http", ignoreCase = true) }
         val bmp = cleanPath?.let { getCachedBitmap(it) }
+        holder.ivPostPhoto.tag = cleanUrl ?: cleanPath
         val mediaParams = holder.frameMedia.layoutParams
         if (bmp != null) {
             if (mediaParams.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
@@ -113,11 +115,29 @@ class FeedPostAdapter(
                 mediaParams.height = holder.defaultBannerHeightPx
                 holder.frameMedia.layoutParams = mediaParams
             }
-            holder.ivPostPhoto.setImageDrawable(null)
+            holder.ivPostPhoto.tag = null
+        holder.ivPostPhoto.setImageDrawable(null)
             holder.ivPostPhoto.visibility = View.GONE
             holder.layoutBannerOverlay.visibility = View.VISIBLE
             val bgRes = if (item.category == PostCategory.MARKET) R.drawable.bg_post_banner_warm else R.drawable.bg_post_banner_green
             holder.frameMedia.setBackgroundResource(bgRes)
+            if (cleanUrl != null) {
+                PostImageHelper.loadUrlAsync(cleanUrl, holder.itemView.context.cacheDir) { remoteBmp ->
+                    if (remoteBmp != null && holder.ivPostPhoto.tag == cleanUrl) {
+                        val p = holder.frameMedia.layoutParams
+                        if (p.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                            p.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                            holder.frameMedia.layoutParams = p
+                        }
+                        holder.frameMedia.setBackgroundColor(0xFF0B0E0C.toInt())
+                        holder.ivPostPhoto.adjustViewBounds = true
+                        holder.ivPostPhoto.scaleType = ImageView.ScaleType.FIT_CENTER
+                        holder.ivPostPhoto.setImageBitmap(remoteBmp)
+                        holder.ivPostPhoto.visibility = View.VISIBLE
+                        holder.layoutBannerOverlay.visibility = View.GONE
+                    }
+                }
+            }
         }
     }
 
@@ -136,6 +156,7 @@ class FeedPostAdapter(
 
     override fun onViewRecycled(holder: Holder) {
         super.onViewRecycled(holder)
+        holder.ivPostPhoto.tag = null
         holder.ivPostPhoto.setImageDrawable(null)
     }
 

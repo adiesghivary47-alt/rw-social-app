@@ -4,7 +4,13 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
+import android.os.Handler
+import android.os.Looper
 import android.util.LruCache
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 import java.io.File
 import kotlin.math.max
 
@@ -71,4 +77,37 @@ object PostImageHelper {
                 else -> 0f
             }
         }.getOrDefault(0f)
+
+    private val ioExecutor = Executors.newFixedThreadPool(3)
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    fun loadUrlAsync(url: String, cacheDir: File, onLoaded: (Bitmap?) -> Unit) {
+        if (!url.startsWith("http", ignoreCase = true)) {
+            onLoaded(null)
+            return
+        }
+        val cachedFile = File(cacheDir, "post_img_${url.hashCode().toUInt()}.jpg")
+        if (cachedFile.exists() && cachedFile.length() > 0L) {
+            ioExecutor.execute {
+                val bmp = decodeSampledWithExif(cachedFile.absolutePath, 1080, 1080)
+                mainHandler.post { onLoaded(bmp) }
+            }
+            return
+        }
+        ioExecutor.execute {
+            val bmp = runCatching {
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 10000
+                    instanceFollowRedirects = true
+                }
+                conn.inputStream.use { input ->
+                    FileOutputStream(cachedFile).use { out -> input.copyTo(out) }
+                }
+                conn.disconnect()
+                decodeSampledWithExif(cachedFile.absolutePath, 1080, 1080)
+            }.getOrNull()
+            mainHandler.post { onLoaded(bmp) }
+        }
+    }
 }
