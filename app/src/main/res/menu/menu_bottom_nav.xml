@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/nav_home" />
+    <item
+        android:id="@+id/nav_chat"
+        android:icon="@drawable/ic_nav_chat_wa"
+        android:title="@string/nav_chat" />
+    <item
+        android:id="@+id/nav_post"
+        android:icon="@drawable/ic_nav_send_post"
+        android:title="@string/nav_post" />
+    <item
+        android:id="@+id/nav_explore"
+        android:icon="@drawable/bg_story_action_btn"
+        android:title="@string/nav_explore" />
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_nav_profile_dot"
+        android:title="@string/nav_profile" />
+</menu>

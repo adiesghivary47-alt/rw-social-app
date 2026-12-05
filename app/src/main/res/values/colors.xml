@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rw_primary">#1B5E3A</color>
+    <color name="rw_on_primary">#FFFFFF</color>
+    <color name="rw_primary_container">#D8EFE2</color>
+    <color name="rw_on_primary_container">#0C2B1A</color>
+    <color name="rw_secondary">#C86D2D</color>
+    <color name="rw_secondary_container">#FCE6D6</color>
+    <color name="rw_on_secondary_container">#3E1B05</color>
+    <color name="rw_background">#F7F9F7</color>
+    <color name="rw_surface">#FFFFFF</color>
+    <color name="rw_surface_variant">#E7EEE9</color>
+    <color name="rw_on_surface">#16201A</color>
+    <color name="rw_on_surface_variant">#536259</color>
+    <color name="rw_error">#B3261E</color>
+</resources>

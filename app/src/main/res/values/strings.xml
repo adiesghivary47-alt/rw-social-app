@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Babakan 09</string>
+    <string name="developer_name">Adies Setiawan</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_post">Posting</string>
+    <string name="nav_explore">Pembaruan</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Chat Warga -->
+    <string name="chat_title">Chat Warga RW 09</string>
+    <string name="chat_search_hint">Cari warga, RT, atau pesan...</string>
+    <string name="chat_new_dialog_title">Chat Baru Warga</string>
+    <string name="chat_new_hint">Nama warga atau RT (misal: Pak RT 03)</string>
+    <string name="chat_no_messages">Belum ada pesan</string>
+    <string name="chat_message_hint">Tulis pesan ke warga...</string>
+    <string name="chat_mark_unread">Tandai Belum Dibaca</string>
+    <string name="chat_delete_thread">Hapus Obrolan</string>
+    <string name="chat_copy_message">Salin Pesan</string>
+    <string name="chat_delete_message">Hapus Pesan</string>
+    <string name="chat_quick_replies_title">Balasan Cepat Warga</string>
+    <string name="chat_copied_toast">Pesan disalin</string>
+
+    <!-- Autentikasi & Umum -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_start">Mulai</string>
+    <string name="auth_login_title">Masuk Warga RW 09</string>
+    <string name="auth_register_title">Daftar Akun Warga</string>
+    <string name="chat_input_hint">Ketik pesan...</string>
+    <string name="chat_send_desc">Kirim pesan atau balasan cepat</string>
+    <string name="chat_back_desc">Kembali ke daftar chat</string>
+    <string name="chat_default_room_title">Grup Info RW 09</string>
+    <string name="chat_default_room_status">Warga Babakan 09</string>
+    <string name="chat_sample_sender">Warga RW 09</string>
+
+    <string name="auth_subtitle_rw">Warga RW 09</string>
+    <string name="auth_hint_user_or_gmail">Username atau Gmail</string>
+    <string name="auth_hint_password">Password</string>
+    <string name="auth_btn_login">MASUK</string>
+    <string name="auth_divider_or">ATAU</string>
+    <string name="auth_no_account_yet">Belum punya akun warga?</string>
+    <string name="auth_btn_go_register">Daftar Akun Baru</string>
+    <string name="auth_developer_credit">Dikembangkan oleh Adies Setiawan</string>
+    <string name="auth_hint_reg_user">Username (min. 3 karakter)</string>
+    <string name="auth_hint_reg_pass">Password (min. 6 karakter)</string>
+    <string name="auth_hint_reg_gmail">Email (@gmail.com)</string>
+    <string name="auth_hint_otp_code">Kode verifikasi 6 digit</string>
+    <string name="auth_btn_verify_register">Verifikasi &amp; Daftar</string>
+    <string name="auth_btn_send_otp">Kirim Kode Gmail</string>
+    <string name="auth_btn_back_login">Sudah Punya Akun? Masuk</string>
+
+    <string name="feed_avatar_desc">Avatar pengirim</string>
+    <string name="feed_verified_desc">Akun terverifikasi</string>
+    <string name="feed_more_desc">Opsi postingan</string>
+    <string name="feed_photo_desc">Foto postingan warga</string>
+    <string name="feed_like_desc">Suka postingan</string>
+    <string name="feed_comment_desc">Komentar postingan</string>
+    <string name="feed_share_desc">Bagikan postingan</string>
+    <string name="feed_default_category">RW 09 Babakan • Pengumuman</string>
+    <string name="feed_banner_tag">BABAKAN 09 • LINGKUNGAN RW 09</string>
+    <string name="comment_sheet_title">Komentar</string>
+    <string name="comment_empty_state">Belum ada komentar warga. Mulai percakapan pertama!</string>
+    <string name="comment_your_avatar_desc">Avatar Anda</string>
+    <string name="comment_input_hint">Bergabung dengan percakapan...</string>
+    <string name="comment_send_label">Kirim</string>
+
+    <string name="comment_avatar_desc">Avatar komentator</string>
+    <string name="comment_like_desc">Suka komentar</string>
+    <string name="comment_action_reply">Balas</string>
+    <string name="comment_action_translate">Lihat terjemahan</string>
+    <string name="comment_view_replies">Lihat balasan</string>
+    <string name="story_avatar_desc">Avatar cerita warga</string>
+    <string name="story_bubble_desc">Cerita warga</string>
+    <string name="story_subtitle_default">Cerita Warga Babakan 09</string>
+    <string name="story_content_placeholder">Isi cerita warga</string>
+    <string name="story_action_update">Perbarui Cerita</string>
+    <string name="story_your_label">Cerita Anda</string>
+</resources>

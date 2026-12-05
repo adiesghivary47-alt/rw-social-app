@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Babakan09" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/rw_primary</item>
+        <item name="colorOnPrimary">@color/rw_on_primary</item>
+        <item name="colorPrimaryContainer">@color/rw_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/rw_on_primary_container</item>
+
+        <item name="colorSecondary">@color/rw_secondary</item>
+        <item name="colorSecondaryContainer">@color/rw_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/rw_on_secondary_container</item>
+
+        <item name="android:colorBackground">@color/rw_background</item>
+        <item name="colorSurface">@color/rw_surface</item>
+        <item name="colorOnSurface">@color/rw_on_surface</item>
+        <item name="colorSurfaceVariant">@color/rw_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/rw_on_surface_variant</item>
+        <item name="colorError">@color/rw_error</item>
+
+        <item name="android:statusBarColor">#0D2F1E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Babakan09.AlertDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Babakan09.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Babakan09.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Babakan09.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Babakan09.DialogButton</item>
+    </style>
+
+    <style name="Widget.Babakan09.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/rw_primary</item>
+    </style>
+</resources>
