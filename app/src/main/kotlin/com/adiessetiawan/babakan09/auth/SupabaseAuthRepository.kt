@@ -86,7 +86,7 @@ class SupabaseAuthRepository(
                 val client = SupabaseClientProvider.createClientOrNull()
                     ?: error("Klien Supabase tidak tersedia")
 
-                runCatching {
+                val signUpErr = runCatching {
                     client.auth.signUpWith(Email) {
                         email = authEmail
                         password = p
@@ -94,6 +94,10 @@ class SupabaseAuthRepository(
                             put("username", kotlinx.serialization.json.JsonPrimitive(cleanUser))
                         }
                     }
+                }.exceptionOrNull()
+
+                if (signUpErr != null && !signUpErr.message.orEmpty().contains("already registered", ignoreCase = true)) {
+                    throw signUpErr
                 }
 
                 if (client.auth.currentSessionOrNull() == null) {
@@ -138,28 +142,22 @@ class SupabaseAuthRepository(
                 val client = SupabaseClientProvider.createClientOrNull()
                     ?: error("Klien Supabase tidak tersedia")
 
-                val resolvedEmail = if (rawInput.contains("@")) {
-                    rawInput.lowercase()
-                } else {
-                    val matchedRemote = runCatching {
-                        client.from("profiles")
-                            .select { filter { ilike("username", rawInput) } }
-                            .decodeList<SupabaseProfileRow>()
-                            .firstOrNull()
-                            ?.gmail
-                    }.getOrNull()
-
-                    val matchedLocal = runCatching {
-                        fallback.findAccount(rawInput.lowercase())?.gmail
-                    }.getOrNull()
-
-                    val found = matchedRemote?.takeIf { it.isNotBlank() }
-                        ?: matchedLocal?.takeIf { it.isNotBlank() }
-
-                    if (!found.isNullOrBlank()) {
-                        found.trim().lowercase()
-                    } else {
-                        error("Username belum ditemukan. Coba masuk memakai alamat Gmail terdaftar.")
+                val isPhoneOnly = !rawInput.contains("@") && rawInput.any { it.isDigit() } && rawInput.none { it.isLetter() }
+                val resolvedEmail = when {
+                    rawInput.contains("@") -> rawInput.lowercase()
+                    isPhoneOnly -> "${rawInput.filter { it.isDigit() }}@warga.babakan09.id"
+                    else -> {
+                        val matchedLocal = runCatching { fallback.findAccount(rawInput.lowercase())?.gmail }.getOrNull()
+                        val matchedRemote = runCatching {
+                            client.from("profiles")
+                                .select { filter { ilike("username", rawInput) } }
+                                .decodeList<SupabaseProfileRow>()
+                                .firstOrNull()
+                                ?.gmail
+                        }.getOrNull()
+                        val found = matchedLocal?.takeIf { it.isNotBlank() } ?: matchedRemote?.takeIf { it.isNotBlank() }
+                        if (!found.isNullOrBlank()) found.trim().lowercase()
+                        else error("Username belum ditemukan. Coba masuk memakai No. WA atau Gmail terdaftar.")
                     }
                 }
 

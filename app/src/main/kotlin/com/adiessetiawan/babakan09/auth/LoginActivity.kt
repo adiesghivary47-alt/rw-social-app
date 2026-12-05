@@ -22,7 +22,7 @@ class LoginActivity : AppCompatActivity() {
         }
         setContentView(R.layout.activity_login)
 
-        val etUser = findViewById<EditText>(R.id.etUsername)
+        val etUser = findViewById<EditText>(R.id.etUsername).apply { hint = "Username / No. WA / Gmail" }
         val etPass = findViewById<EditText>(R.id.etPassword)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val pb = findViewById<ProgressBar>(R.id.pbLogin)
