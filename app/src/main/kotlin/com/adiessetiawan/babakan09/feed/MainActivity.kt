@@ -2615,31 +2615,32 @@ class MainActivity : AppCompatActivity() {
 
     private fun styleDialog(dialog: AlertDialog, accentPositive: Boolean = true) {
         dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_dark_card)
-        dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(0xFFFFFFFF.toInt())
-        val androidTitleId = runCatching {
-            resources.getIdentifier("alertTitle", "id", "android")
-        }.getOrDefault(0)
-        if (androidTitleId != 0) {
-            dialog.findViewById<TextView>(androidTitleId)?.setTextColor(0xFFFFFFFF.toInt())
-        }
-        dialog.listView?.let { lv ->
-            lv.setBackgroundColor(0xFF161D19.toInt())
-            lv.post {
-                if (lv.childCount == 0) return@post
-                for (i in 0 until lv.childCount) {
-                    (lv.getChildAt(i) as? TextView)?.setTextColor(0xFFF3F7F4.toInt())
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_dark_card)
+            dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(0xFFFFFFFF.toInt())
+            val androidTitleId = runCatching { resources.getIdentifier("alertTitle", "id", "android") }.getOrDefault(0)
+            if (androidTitleId != 0) {
+                dialog.findViewById<TextView>(androidTitleId)?.setTextColor(0xFFFFFFFF.toInt())
+            }
+            dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(0xFFD1E7DD.toInt())
+            dialog.listView?.let { lv ->
+                lv.setBackgroundColor(0xFF161D19.toInt())
+                lv.post {
+                    for (i in 0 until lv.childCount) {
+                        (lv.getChildAt(i) as? TextView)?.setTextColor(0xFFF3F7F4.toInt())
+                    }
                 }
             }
-        }
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
-            setTextColor(0xFFFFFFFF.toInt())
-            setBackgroundResource(if (accentPositive) R.drawable.bg_btn_primary_green else R.drawable.bg_btn_secondary_dark)
-            setPadding(dp(18), dp(8), dp(18), dp(8))
-        }
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
-            setTextColor(0xFFC7D8CE.toInt())
-            setBackgroundResource(R.drawable.bg_btn_secondary_dark)
-            setPadding(dp(16), dp(8), dp(16), dp(8))
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+                setTextColor(0xFFFFFFFF.toInt())
+                setBackgroundResource(if (accentPositive) R.drawable.bg_btn_primary_green else R.drawable.bg_btn_secondary_dark)
+                setPadding(dp(18), dp(8), dp(18), dp(8))
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
+                setTextColor(0xFFC7D8CE.toInt())
+                setBackgroundResource(R.drawable.bg_btn_secondary_dark)
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+            }
         }
     }
 

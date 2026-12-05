@@ -14,10 +14,10 @@
         android:title="@string/nav_post" />
     <item
         android:id="@+id/nav_explore"
-        android:icon="@drawable/bg_story_action_btn"
+        android:icon="@drawable/ic_nav_updates_ring"
         android:title="@string/nav_explore" />
     <item
         android:id="@+id/nav_profile"
-        android:icon="@drawable/ic_nav_profile_dot"
+        android:icon="@drawable/ic_nav_profile_user"
         android:title="@string/nav_profile" />
 </menu>
