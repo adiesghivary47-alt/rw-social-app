@@ -152,6 +152,9 @@ class MainActivity : AppCompatActivity() {
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             headerFeed.setPadding(headerFeed.paddingLeft, sysBars.top + dp(8), headerFeed.paddingRight, dp(8))
             headerChat.setPadding(headerChat.paddingLeft, sysBars.top + dp(10), headerChat.paddingRight, dp(8))
+            findViewById<View>(R.id.containerUpdatesPage)?.let { upd ->
+                upd.setPadding(upd.paddingLeft, sysBars.top + dp(10), upd.paddingRight, upd.paddingBottom)
+            }
             bottomNav.setPadding(bottomNav.paddingLeft, bottomNav.paddingTop, bottomNav.paddingRight, sysBars.bottom)
             insets
         }

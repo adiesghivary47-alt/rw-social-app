@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.adiessetiawan.babakan09.R
 
@@ -38,8 +39,15 @@ class StoryAdapter(
     }
 
     fun updateStories(newStories: List<WargaStory>) {
+        val old = stories
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = old.size
+            override fun getNewListSize() = newStories.size
+            override fun areItemsTheSame(o: Int, n: Int) = old[o].title == newStories[n].title
+            override fun areContentsTheSame(o: Int, n: Int) = old[o] == newStories[n]
+        })
         stories = newStories
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
     }
 
     override fun getItemCount(): Int = stories.size

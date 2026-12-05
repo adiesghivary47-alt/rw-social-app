@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.adiessetiawan.babakan09.R
 
@@ -19,9 +20,16 @@ class ChatThreadAdapter(
     private val threadItems = items.toMutableList()
 
     fun updateThreads(newItems: List<ChatThread>) {
+        val old = threadItems.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = old.size
+            override fun getNewListSize() = newItems.size
+            override fun areItemsTheSame(o: Int, n: Int) = old[o].id == newItems[n].id
+            override fun areContentsTheSame(o: Int, n: Int) = old[o] == newItems[n]
+        })
         threadItems.clear()
         threadItems.addAll(newItems)
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
@@ -76,9 +84,16 @@ class ChatMessageAdapter(
     private val messageItems = items.toMutableList()
 
     fun updateMessages(newItems: List<ChatMessage>) {
+        val old = messageItems.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = old.size
+            override fun getNewListSize() = newItems.size
+            override fun areItemsTheSame(o: Int, n: Int) = old[o].time == newItems[n].time && old[o].sender == newItems[n].sender && old[o].text == newItems[n].text
+            override fun areContentsTheSame(o: Int, n: Int) = old[o] == newItems[n]
+        })
         messageItems.clear()
         messageItems.addAll(newItems)
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
