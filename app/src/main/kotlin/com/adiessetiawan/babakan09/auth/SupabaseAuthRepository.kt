@@ -226,4 +226,24 @@ class SupabaseAuthRepository(
             )
         }
     }
+
+    fun updatePassword(newPassword: String, onResult: (Result<Unit>) -> Unit) {
+        if (!SupabaseConfig.isConfigured) {
+            onResult(Result.success(Unit))
+            return
+        }
+        scope.launch {
+            runCatching {
+                val client = SupabaseClientProvider.createClientOrNull()
+                    ?: error("Klien Supabase tidak tersedia")
+                client.auth.updateUser {
+                    password = newPassword
+                }
+            }.onSuccess {
+                onResult(Result.success(Unit))
+            }.onFailure { err ->
+                onResult(Result.failure(IllegalStateException(mapAuthError(err))))
+            }
+        }
+    }
 }

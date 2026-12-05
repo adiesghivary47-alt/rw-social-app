@@ -1,6 +1,8 @@
 package com.adiessetiawan.babakan09.auth
 
 import android.os.Bundle
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -21,6 +23,11 @@ class LoginActivity : AppCompatActivity() {
             return
         }
         setContentView(R.layout.activity_login)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         val etUser = findViewById<EditText>(R.id.etUsername).apply { hint = "Username / No. WA / Gmail" }
         val etPass = findViewById<EditText>(R.id.etPassword)

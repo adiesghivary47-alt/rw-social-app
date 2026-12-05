@@ -1,0 +1,5 @@
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class com.adiessetiawan.babakan09.** { *; }
+-dontwarn io.ktor.**
+-dontwarn io.github.jan.supabase.**
+-dontwarn kotlinx.serialization.**

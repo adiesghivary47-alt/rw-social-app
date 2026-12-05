@@ -1260,7 +1260,12 @@ class MainActivity : AppCompatActivity() {
             "🔒 Pengaturan Privasi & Interaksi" to { showPrivacyAndInteractionDialog() },
             "📂 Arsip Postingan / Cerita" to { showArchivedItemsDialog() },
             "⭐ Sorotan Cerita Permanen" to { showStoryHighlightsDialog() },
-            "⚙️ Keamanan, Notifikasi & Bantuan/Laporan" to { showAdditionalSettingsDialog() }
+            "⚙️ Keamanan, Notifikasi & Bantuan/Laporan" to { showAdditionalSettingsDialog() },
+            "🚪 Keluar Akun (Logout)" to {
+                LocalAuthRepository(this).clearActiveSession()
+                AuthNavHelper.openLogin(this)
+                finish()
+            }
         )
 
         menuActions.forEach { (label, action) ->
@@ -1489,7 +1494,7 @@ class MainActivity : AppCompatActivity() {
                 val valText = input.text?.toString()?.trim().orEmpty()
                 if (valText.isNotEmpty()) {
                     set.add(valText)
-                    prefs.edit().putStringSet("archived_items", set).apply()
+                    prefs.edit().putStringSet("archived_items", HashSet(set)).apply()
                     Toast.makeText(this, "Disimpan ke arsip", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -1517,7 +1522,7 @@ class MainActivity : AppCompatActivity() {
                 val valText = input.text?.toString()?.trim().orEmpty()
                 if (valText.isNotEmpty()) {
                     set.add(valText)
-                    prefs.edit().putStringSet("story_highlights", set).apply()
+                    prefs.edit().putStringSet("story_highlights", HashSet(set)).apply()
                     Toast.makeText(this, "Sorotan cerita ditambahkan", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -1579,8 +1584,16 @@ class MainActivity : AppCompatActivity() {
                     p1.length < 6 -> Toast.makeText(this, "Kata sandi minimal 6 karakter", Toast.LENGTH_SHORT).show()
                     p1 != p2 -> Toast.makeText(this, "Konfirmasi kata sandi tidak sama", Toast.LENGTH_SHORT).show()
                     else -> {
-                        prefs.edit().putLong("password_updated_at", System.currentTimeMillis()).apply()
-                        Toast.makeText(this, "Kata sandi berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                        com.adiessetiawan.babakan09.auth.SupabaseAuthRepository(this).updatePassword(p1) { res ->
+                            runOnUiThread {
+                                res.onSuccess {
+                                    prefs.edit().putLong("password_updated_at", System.currentTimeMillis()).apply()
+                                    Toast.makeText(this, "Kata sandi berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                                }.onFailure { err ->
+                                    Toast.makeText(this, err.message ?: "Gagal memperbarui kata sandi", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }
                     }
                 }
             }
